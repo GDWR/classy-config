@@ -78,7 +78,17 @@ class _ResolveFromConfig(type):
             try:
                 data = data[step]
             except KeyError:
-                raise KeyError(f"Config: {variable_path} does not exist")
+                # Keep exact matches backward compatible. Case-insensitive
+                # matches are used only when they identify a unique key.
+                matches = [
+                    key for key in data
+                    if isinstance(key, str) and key.casefold() == step.casefold()
+                ]
+                if not matches:
+                    raise KeyError(f"Config: {variable_path} does not exist") from None
+                if len(matches) > 1:
+                    raise KeyError(f"Config: {variable_path} is ambiguous; use exact case") from None
+                data = data[matches[0]]
 
         if get_origin(cast(Type, type_)) in (List, Dict):
             return type_(data)
