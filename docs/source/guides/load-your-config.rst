@@ -17,3 +17,7 @@ will be resolved from the registered config file:
     from classy_config import ConfigValue
 
     app_name = ConfigValue("app.name", str)
+
+Config paths are case insensitive, including nested keys. An exact case match
+takes precedence; if multiple differently capitalized keys match without an
+exact match, ``ConfigValue`` raises ``KeyError`` rather than choosing one arbitrarily.
