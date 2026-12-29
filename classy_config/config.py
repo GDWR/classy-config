@@ -1,3 +1,4 @@
+from copy import deepcopy
 from logging import getLogger
 from pathlib import Path
 from typing import Any, Callable, Dict, List, MutableMapping, Optional, Type, TypeVar, Union, cast, get_origin
@@ -72,13 +73,17 @@ class _ResolveFromConfig(type):
 
         config_value_path = variable_path.split(deliminator)
 
-        data = _config
+        data: Any = _config
 
         for step in config_value_path:
             try:
                 data = data[step]
             except KeyError:
                 raise KeyError(f"Config: {variable_path} does not exist")
+
+        # A shallow conversion would share nested values across config consumers.
+        if isinstance(data, (dict, list)):
+            data = deepcopy(data)
 
         if get_origin(cast(Type, type_)) in (List, Dict):
             return type_(data)
