@@ -5,11 +5,14 @@ from .env_loader import env_loader
 from .json_loader import json_loader
 from .loader import Loader
 from .toml_loader import toml_loader
+from .yaml_loader import yaml_loader
 
 __parser_mapping: Dict[str, Loader] = {
     ".json": json_loader,
     ".toml": toml_loader,
     ".env": env_loader,
+    ".yaml": yaml_loader,
+    ".yml": yaml_loader,
 }
 
 
