@@ -74,6 +74,27 @@ def test_nested_config_model():
     assert_value()
 
 
+def test_nested_config_is_isolated_between_functions():
+    def rename_user(config: dict = ConfigValue("nested.config", dict)):
+        config["GDWR"]["name"] = "Changed"
+
+    def read_name(config: dict = ConfigValue("nested.config", dict)):
+        return config["GDWR"]["name"]
+
+    rename_user()
+
+    assert read_name() == "Geoff"
+    assert ConfigValue("nested.config.GDWR.name", str) == "Geoff"
+
+
+def test_nested_list_is_isolated_between_lookups(monkeypatch):
+    monkeypatch.setattr("classy_config.config._config", {"groups": [["a"]]})
+    groups = ConfigValue("groups", list)
+    groups[0].append("b")
+
+    assert ConfigValue("groups", list) == [["a"]]
+
+
 def test_custom_deliminator():
     raw_config = get_raw_config()
     raw_value = raw_config["nested"]["config"]["GDWR"]
